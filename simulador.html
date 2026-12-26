@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T-Dongle S3 | Simulador de tela</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#17222e;--ink:#eef5f8;--muted:#a9bac7;--cyan:#5be6e6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0%,#1d3344 0%,var(--bg) 62%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:35px 20px}h1{font-size:clamp(25px,4.5vw,36px);line-height:1.15;margin:6px 0 10px}.eyebrow{font-size:12px;letter-spacing:2px;color:var(--cyan);font-weight:800}p{color:var(--muted);margin:0 0 15px}
+.panel{padding:24px;border:1px solid #334956;border-radius:20px;background:#17222ed0;margin-top:22px;box-shadow:0 16px 48px #0005}.device{display:flex;align-items:center;justify-content:center;max-width:650px;margin:12px auto 23px}.usb{width:13%;height:88px;border-radius:5px 0 0 5px;background:linear-gradient(180deg,#bdcdd2,#667a85 25%,#98a9b0 65%,#4a5a64);box-shadow:inset 0 0 0 2px #c5d2d6}.usb:after{content:"";display:block;width:60%;height:18px;border:4px solid #4f666b;border-radius:3px;margin:33px auto;background:#152328}
+.stick{display:flex;align-items:center;gap:12px;width:87%;padding:20px 21px;background:linear-gradient(135deg,#242d34,#090d11 65%,#171d25);border:2px solid #354c5a;border-radius:17px;box-shadow:0 20px 40px #0009,inset 0 2px 6px #ffffff18}.bezel{flex:1;min-width:0;background:#020608;border:2px solid #303b40;border-radius:10px;padding:8px;line-height:0}canvas{width:100%;height:auto;aspect-ratio:2/1;image-rendering:pixelated;background:black;border:1px solid #2a6870}
+.physical{flex:0 0 43px;height:53px;border-radius:9px;color:#09171b;background:linear-gradient(#69e1de,#178e95);border:1px solid #7df2ed;box-shadow:0 4px 0 #064c58;cursor:pointer;touch-action:manipulation;font-size:10px;font-weight:900}.physical:active{translate:0 3px;box-shadow:0 1px 0 #064c58}.state{text-align:center;border-radius:9px;background:#0d1922;padding:10px;color:var(--cyan);font-weight:750}.state small{color:var(--muted);font-weight:500;display:block;margin-top:2px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.controls button,label.file{color:#e6f4f6;background:#233744;padding:12px;border:1px solid #456274;border-radius:9px;font:inherit;cursor:pointer;text-align:center;font-weight:650}button:hover,label.file:hover{filter:brightness(1.15)}.controls button:focus-visible,label.file:focus-within,.physical:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.file input{position:absolute;width:1px;height:1px;opacity:0}
+.info{font-size:13px;color:var(--muted);margin:9px 0}.chip{display:inline-block;font-size:12px;padding:5px 10px;border:1px solid #3c5866;border-radius:999px;margin-right:6px;color:#b8d5dc}.privacy{background:#152c31;border-left:3px solid #5be6e6;border-radius:7px;padding:12px 14px;font-size:13px;color:#b7d7d9;margin-top:18px}kbd{background:#0b1118;border:1px solid #435866;border-radius:4px;padding:1px 5px}h2{font-size:18px;margin:0 0 8px}#importStatus{min-height:1.5em}
+@media(max-width:550px){main{padding:25px 12px}.panel{padding:14px}.stick{gap:7px;padding:12px 10px}.physical{flex-basis:34px;height:44px}.usb{height:60px}.usb:after{margin:19px auto;height:14px}.bezel{padding:4px}.controls{grid-template-columns:1fr}}
+</style></head>
+<body><main><div class="eyebrow">LABORATÓRIO OFFLINE · ESP32-S3</div><h1>Simulador do T-Dongle S3</h1><p>Visualize a tela antes de instalar uma atualização no seu aparelho.</p>
+<div class="panel"><div><span class="chip">ST7735 · 160 × 80</span><span class="chip">Prévia local</span></div>
+<div class="device"><div class="usb" aria-hidden="true"></div><div class="stick"><div class="bezel"><canvas id="screen" width="160" height="80" aria-label="Tela simulada do T-Dongle"></canvas></div><button id="physical" class="physical" aria-label="Botão físico BOOT">BOOT</button></div></div>
+<div class="state" id="state" role="status">SERVIDOR PRIVADO<small>Toque duas vezes rapidamente no botão BOOT.</small></div>
+<div class="controls"><button id="toggle">Simular 2 cliques</button><button id="reset">Reiniciar prévia</button></div>
+<p class="info">Um clique sozinho não modifica o modo. Dois cliques alternam entre as informações e os cachorros. Outros dois retornam. A simulação não liga nem desliga a rede real.</p>
+</div>
+<div class="panel"><h2>Carregar uma versão do código</h2><p>Escolha o arquivo .ino do projeto de descanso. O simulador lê localmente apenas o desenho dos cachorros e reconhece o formato da atualização.</p>
+<label class="file"><input id="codeFile" type="file" accept=".ino,.h,.cpp,.txt">Selecionar código (.ino)</label>
+<p class="info" id="importStatus" role="status">Versão incorporada: dois cachorrinhos e uma bola.</p>
+<div class="privacy"><strong>Privacidade:</strong> roda offline, sem enviar o arquivo a nenhum servidor. Os valores de memória são fictícios. Este visualizador reproduz a lógica específica da tela; não executa C++ arbitrário nem emula o microSD, o ESP32-S3 ou o Wi-Fi.</div>
+</div></main>
+<script>
+'use strict';
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d',{alpha:false});
+ctx.imageSmoothingEnabled=false;
+const originalSprite=[
+"               OOO     ","              OEEEO    ","             OECCEEO   ","             OCCCCCO   ","             OCCXCCOO  ","             OCCCCCCCO ","   OO       OCCCCCCXCO ","  OEOOOOOOOOCCCCCCCCOO "," OEOOCCCCCCCCCOOOOOO   "," OOOCCCCCCCCCCCO       ","    OCCLCCCCCCCO       ","    OCLLLCCCCCCO       ","    OLLLLCCCCCCO       ","     OOOOOOOOCO        ","      OCO  OCO         ","      OCO  OCO         ","      OOO  OOO         "];
+let sprite=originalSprite.slice(), rest=false, start=0, clickTime=-1, lastFrame=-1;
+const color=n=>{let r=(n>>11)&31,g=(n>>5)&63,b=n&31;return 'rgb('+Math.round(r*255/31)+','+Math.round(g*255/63)+','+Math.round(b*255/31)+')'};
+function rect(x,y,w,h,c){ctx.fillStyle=color(c);ctx.fillRect(x,y,w,h)}
+function dot(x,y,c){rect(x,y,1,1,c)}
+function circle(cx,cy,r,c){for(let y=-r;y<=r;y++){let x=Math.floor(Math.sqrt(r*r-y*y));rect(cx-x,cy+y,2*x+1,1,c)}}
+function txt(s,x,y,size,c){ctx.fillStyle=color(c);ctx.font=(size===2?'bold ':'')+(size===2?14:7)+'px monospace';ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(s,x,y)}
+function statusScreen(){rect(0,0,160,80,0x0841);ctx.strokeStyle=color(0x21A8);ctx.strokeRect(.5,.5,159,79);circle(8,7,2,0x07E0);txt('Wi-Fi ON',14,4,1,0x07E0);txt('SD OK',122,4,1,0x07E0);txt('SERVIDOR',32,14,2,0xFFFF);txt('PRIVADO',38,31,2,0x07FF);txt('Total: 32.0 GB',38,49,1,0xFFFF);txt('Livre: 28.7 GB',38,59,1,0x07E0);txt('192.168.4.1',47,70,1,0xFFFF)}
+function dog(x,y,mirror,light,phase){const w=23,h=17,s=2;const colors={O:0x2184,C:light?0xF5A0:0xA3A6,E:light?0xB383:0x6324,L:light?0xFF39:0xD5F1,X:0};for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=sprite[j][i];if(c===' ')continue;let px=mirror?w-1-i:i;if(j>=14&&(phase&1))px+=i<10?1:-1;rect(x+px*s,y+j*s,s,s,colors[c]??0x2184)}}
+function restScreen(now){const phase=Math.floor((now-start)/130)%24,p=phase<12?phase:23-phase,jump=[0,2,5,8,7,5,2,0];rect(0,0,160,80,0x10A3);circle(132,12,8,0xF6DB);circle(136,9,7,0x10A3);dot(15,9,0xD6DB);dot(46,15,0xD6DB);dot(82,8,0xD6DB);rect(0,59,160,21,0x22C8);rect(0,59,160,1,0x3B4B);for(let x=5;x<160;x+=13){dot(x,67+x%7,0x6C4D);dot(x+2,65+x%7,0x6C4D)}dog(8+p*2,26-jump[phase%8],false,true,phase);dog(106-p*2,26-jump[(phase+4)%8],true,false,phase+1);let bx=55+(phase<12?phase:23-phase)*4,by=53-(12-Math.abs(6-phase%12)*2);circle(bx,by,4,0xF986);dot(bx-1,by-1,0xFFFF)}
+function setState(value,now=performance.now()){rest=value;start=now;lastFrame=-1;clickTime=-1;document.getElementById('state').innerHTML=rest?'MODO DESCANSO<small>Dois novos cliques mostram os dados novamente.</small>':'SERVIDOR PRIVADO<small>Toque duas vezes rapidamente no botão BOOT.</small>';if(rest)restScreen(now);else statusScreen()}
+function press(now=performance.now()){if(clickTime>=0&&now-clickTime<=450){setState(!rest,now)}else{clickTime=now;}}
+document.getElementById('physical').addEventListener('click',()=>press());
+document.getElementById('toggle').addEventListener('click',()=>{const t=performance.now();clickTime=-1;press(t);press(t+120)});
+document.getElementById('reset').addEventListener('click',()=>setState(false));
+function loadCode(src){const m=src.match(/static\s+const\s+char\s*\*\s*const\s+cachorro\[\]\s*=\s*\{([\s\S]*?)\};/);if(!m||!src.includes('verificarBotaoDescanso')||!src.includes('alternarDescanso'))throw Error('Este simulador aceita o formato do projeto servidor_dois_cachorros.');const rows=Array.from(m[1].matchAll(/"([ OECXL]+)"/g),v=>v[1]);if(rows.length!==17||rows.some(r=>r.length!==23))throw Error('O desenho precisa ter 17 linhas de 23 pixels.');sprite=rows;setState(false);return rows.length;}
+document.getElementById('codeFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const out=document.getElementById('importStatus');try{loadCode(await f.text());out.textContent='Código visual carregado: '+f.name+' — pronto para testar.'}catch(err){out.textContent='Não carregado: '+err.message}});
+function frame(t){if(rest&&(lastFrame<0||t-lastFrame>=90)){restScreen(t);lastFrame=t;}requestAnimationFrame(frame)}
+setState(false);requestAnimationFrame(frame);
+</script></body></html>

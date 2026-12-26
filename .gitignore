@@ -1,0 +1,12 @@
+build/
+*.bin
+*.elf
+*.map
+*.hex
+*.uf2
+*.log
+secrets.h
+.env
+.env.*
+backup*
+.vscode/
